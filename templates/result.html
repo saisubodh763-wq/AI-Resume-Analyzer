@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Resume Analysis Results</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 30px 15px;
+            color: #263247;
+        }
+
+        .dashboard {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #243b65;
+        }
+
+        .score-card, .input-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .score {
+            font-size: 42px;
+            font-weight: bold;
+            color: #2563eb;
+            text-align: center;
+        }
+
+        .progress {
+            background: #e5e7eb;
+            height: 13px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #2563eb;
+            border-radius: 20px;
+        }
+
+        .skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .skill {
+            padding: 9px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .matched {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .missing {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .resume {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .required {
+            background: #f3e8ff;
+            color: #6b21a8;
+        }
+
+        .suggestion {
+            padding: 12px;
+            margin: 8px 0;
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            border-radius: 5px;
+        }
+
+        .primary-btn {
+            display: inline-block;
+            padding: 13px 25px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            margin-bottom: 25px;
+        }
+
+        .primary-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        h2 {
+            color: #243b65;
+            margin-bottom: 18px;
+        }
+
+        .ats-found {
+            color: #15803d;
+            margin: 12px 0;
+        }
+
+        .ats-missing {
+            color: #dc2626;
+            margin: 12px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <div class="header">
+        <h1>Resume Analysis Results</h1>
+        <p>AI Resume Analyzer & Job Matching System</p>
+    </div>
+
+    <!-- Match Score -->
+    <div class="score-card">
+        <h2 class="center">Job Match Score</h2>
+
+        <div class="score">{{ score }}%</div>
+
+        <div class="progress">
+            <div class="progress-bar"
+                 style="width: {{ score }}%">
+            </div>
+        </div>
+    </div>
+
+    <!-- Matched Skills -->
+    <div class="input-card">
+        <h2>Matched Skills ({{ matched_skills|length }})</h2>
+
+        <div class="skills">
+            {% for skill in matched_skills %}
+                <span class="skill matched">
+                    ✓ {{ skill }}
+                </span>
+            {% else %}
+                <p>No matching skills found.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Missing Skills -->
+    <div class="input-card">
+        <h2>Missing Skills ({{ missing_skills|length }})</h2>
+
+        <div class="skills">
+            {% for skill in missing_skills %}
+                <span class="skill missing">
+                    ✗ {{ skill }}
+                </span>
+            {% else %}
+                <p>Excellent! No missing skills.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Resume Skills -->
+    <div class="input-card">
+        <h2>Resume Skills</h2>
+
+        <div class="skills">
+            {% for skill in resume_skills %}
+                <span class="skill resume">
+                    {{ skill }}
+                </span>
+            {% else %}
+                <p>No skills detected in resume.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Required Job Skills -->
+    <div class="input-card">
+        <h2>Required Job Skills</h2>
+
+        <div class="skills">
+            {% for skill in job_skills %}
+                <span class="skill required">
+                    {{ skill }}
+                </span>
+            {% else %}
+                <p>No required skills detected.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Improvement Suggestions -->
+    <div class="input-card">
+        <h2>Improvement Suggestions</h2>
+
+        {% for suggestion in suggestions %}
+            <div class="suggestion">
+                {{ suggestion }}
+            </div>
+        {% else %}
+            <p>All identified job skills are matched!</p>
+        {% endfor %}
+    </div>
+
+    <!-- ATS Resume Checker -->
+    <div class="input-card">
+
+        <h2>ATS Resume Check</h2>
+
+        {% for section, present in ats_results.items() %}
+
+            {% if present %}
+                <p class="ats-found">
+                    ✓ {{ section }} Found
+                </p>
+            {% else %}
+                <p class="ats-missing">
+                    ✗ {{ section }} Missing
+                </p>
+            {% endif %}
+
+        {% endfor %}
+
+        <h3>ATS Improvement Suggestions</h3>
+
+        {% for suggestion in ats_suggestions %}
+            <div class="suggestion">
+                {{ suggestion }}
+            </div>
+        {% else %}
+            <p>All checked resume sections are present!</p>
+        {% endfor %}
+
+    </div>
+
+    <!-- Analyze Again -->
+    <div class="center">
+        <a href="/" class="primary-btn">
+            Analyze Another Resume
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>
